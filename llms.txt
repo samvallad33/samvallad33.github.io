@@ -19,3 +19,14 @@
 - [Proof-Carrying PRs](https://samvallad33.github.io/vestige/proof-carrying-pr/): Offline in-toto Statement v1 DSSE verification in GitHub Actions.
 - [Audit Logs for Cursor and Claude Code](https://samvallad33.github.io/vestige/audit-log/): Tamper-evident BLAKE3 audit trails for SOC 2 and EU AI Act readiness.
 - [GitHub Repository](https://github.com/samvallad33/vestige): Source code, releases, and CLI installers.
+
+## Panic-Search Recovery Guides
+
+- [Interactive 4-Tab Playground](https://samvallad33.github.io/vestige/playground/): Live browser simulator for PreToolUse command blocking, 6 memory server comparisons, causal blast radius, and Proof-Carrying PRs.
+- [Recovery Guides Hub](https://samvallad33.github.io/guides/): Index of all pre-execution safety and memory persistence playbooks.
+- [How to Stop Claude Code From Running rm -rf Before Execution](https://samvallad33.github.io/guides/stop-claude-code-rm-rf/): Stop Claude Code from deleting files via rm -rf, sh -c wrappers, backslash obfuscation, or Windows paths using compiled local Rust PreToolUse hooks.
+- [Cursor Agent Deleted My Repo or Ignored YOLO Toggles: Pre-Execution Fix](https://samvallad33.github.io/guides/cursor-agent-deleted-files/): Prevent Cursor Agent from wiping repositories or bypassing delete-file toggles via raw shell commands using Vestige native Rust pre-execution hooks and BLAKE3 audit logs.
+- [Claude Code Forgot Everything After /compact: Zero-Vector Deterministic Fix](https://samvallad33.github.io/guides/claude-code-compact-memory/): Fix Claude Code forgetting CLAUDE.md rules after /compact or truncating MEMORY.md at 200 lines using local Strata exact handles and PreCompact restoration.
+- [How to Prevent AI Coding Agents From Running git push --force or --no-verify](https://samvallad33.github.io/guides/prevent-agent-git-push-force/): Block coding agents from running git reset --hard, git push --force, or git commit --no-verify using Rust OP-004 pre-execution rules and offline in-toto DSSE PR proofs.
+- [How to Block AI Coding Agents From Leaking .env Files or ~/.ssh/id_rsa](https://samvallad33.github.io/guides/block-agent-secret-leaks/): Prevent prompt-injected AI agents from exfiltrating .env secrets, SSH keys, or piping curl scripts to bash using Rust OP-002 and OP-003 rules plus Subagent Passports.
+- [How to Prevent AI Coding Agents From Deleting Production Databases](https://samvallad33.github.io/guides/prevent-ai-agent-deleting-database/): Stop AI coding agents from executing supabase db reset, prisma migrate reset, DROP commands, kubectl delete, or terraform destroy locally before execution.

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://samvallad33.github.io/guides/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://samvallad33.github.io/guides/stop-claude-code-rm-rf/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://samvallad33.github.io/guides/cursor-agent-deleted-files/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://samvallad33.github.io/guides/claude-code-compact-memory/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://samvallad33.github.io/guides/prevent-agent-git-push-force/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://samvallad33.github.io/guides/block-agent-secret-leaks/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://samvallad33.github.io/guides/prevent-ai-agent-deleting-database/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+</urlset>

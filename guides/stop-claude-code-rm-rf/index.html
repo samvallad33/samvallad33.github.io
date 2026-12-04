@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Stop Claude Code From Running rm -rf Before Execution | Vestige</title>
+  <meta name="description" content="Stop Claude Code from deleting files via rm -rf, sh -c wrappers, backslash obfuscation, or Windows paths using compiled local Rust PreToolUse hooks." />
+  <link rel="canonical" href="https://samvallad33.github.io/guides/stop-claude-code-rm-rf/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="How to Stop Claude Code From Running rm -rf Before Execution" />
+  <meta property="og:description" content="Stop Claude Code from deleting files via rm -rf, sh -c wrappers, backslash obfuscation, or Windows paths using compiled local Rust PreToolUse hooks." />
+  <meta property="og:url" content="https://samvallad33.github.io/guides/stop-claude-code-rm-rf/" />
+  <meta property="og:image" content="https://samvallad33.github.io/vestige/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Stop Claude Code From Running rm -rf Before Execution" />
+  <meta name="twitter:description" content="Stop Claude Code from deleting files via rm -rf, sh -c wrappers, backslash obfuscation, or Windows paths using compiled local Rust PreToolUse hooks." />
+  <meta name="twitter:image" content="https://samvallad33.github.io/vestige/og-card.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to Stop Claude Code From Running rm -rf Before Execution",
+      "description": "Stop Claude Code from deleting files via rm -rf, sh -c wrappers, backslash obfuscation, or Windows paths using compiled local Rust PreToolUse hooks.",
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-03",
+      "author": {
+        "@type": "Person",
+        "name": "Sam Valladares"
+      },
+      "mainEntityOfPage": "https://samvallad33.github.io/guides/stop-claude-code-rm-rf/",
+      "keywords": [
+        "how to stop claude code from rm -rf",
+        "Vestige",
+        "PreToolUse hooks",
+        "MCP security",
+        "Strata"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to Stop Claude Code From Running rm -rf Before Execution",
+      "description": "Stop Claude Code from deleting files via rm -rf, sh -c wrappers, backslash obfuscation, or Windows paths using compiled local Rust PreToolUse hooks.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Install Vestige hooks and MCP server locally",
+          "text": "Run npx @vestige/init in your project or home environment so vestige-hook registers as your local PreToolUse gate across Claude Code and companion editors."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Verify fail-closed blocking on recursive deletes",
+          "text": "Open the live Vestige Playground firewall tab to inspect how OP-001 and OP-CLOUD-INFRA halt recursive root or home deletion before shell execution."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Inspect blocked attempts via precedent",
+          "text": "Call precedent inside Claude Code to inspect recorded gate stops and verify no destructive command bypassed the local safety kernel."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I stop Claude Code from running rm -rf automatically?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Install a deterministic PreToolUse binary hook with npx @vestige/init so vestige-hook intercepts destructive recursive deletion and shell wrappers before bash executes the command."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do regex-only Claude Code hooks miss bash -c bypasses?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Naive string regex checks evaluate outer tokens or fail open on parsing exceptions. Compiled Rust parsing in vestige-hook normalizes wrapper commands, escapes, and bundled short flags deterministically."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Vestige send commands or source code to an LLM API to check rules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All 102 operator rules evaluate locally in compiled Rust in single-digit milliseconds at $0.00 runtime cost."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+  <style>
+  :root {
+    color-scheme: dark;
+    --bg: #020307;
+    --surface: #071112;
+    --surface-2: #0b191b;
+    --border: rgba(41, 242, 169, 0.24);
+    --text: #eafffb;
+    --muted: #9ac5bc;
+    --emerald: #29f2a9;
+    --amber: #f5b942;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, #081c1a 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  a { color: var(--emerald); }
+  .wrap { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  header.topbar {
+    display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;
+    padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem;
+  }
+  .brand { font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: 0.02em; }
+  nav.links { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.94rem; }
+  nav.links a { text-decoration: none; color: var(--muted); }
+  nav.links a:hover { color: var(--emerald); }
+  .pill {
+    display: inline-block; padding: 0.28rem 0.72rem; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(41, 242, 169, 0.08);
+    color: var(--emerald); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.9rem;
+  }
+  h1 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.15; margin: 0 0 0.85rem; }
+  h2 { font-size: 1.38rem; margin: 2.2rem 0 0.75rem; color: #ffffff; }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; color: var(--emerald); }
+  p.lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.4rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin: 1.4rem 0 2rem; }
+  .btn-primary, .btn-secondary {
+    display: inline-block; padding: 0.78rem 1.2rem; border-radius: 0.65rem;
+    font-weight: 700; text-decoration: none; font-size: 0.96rem;
+  }
+  .btn-primary { background: var(--emerald); color: #02110b; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.15rem 1.25rem;
+  }
+  pre {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.7rem;
+    padding: 0.95rem 1.1rem; overflow-x: auto; font-size: 0.92rem; color: #dffef4;
+  }
+  ul { padding-left: 1.2rem; }
+  li { margin-bottom: 0.45rem; }
+  .meta-note { color: var(--muted); font-size: 0.9rem; }
+  footer.sitefoot {
+    margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between;
+  }</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://samvallad33.github.io/vestige/">VESTIGE v7.1.1</a>
+      <nav class="links">
+        <a href="https://samvallad33.github.io/vestige/">Overview</a>
+        <a href="https://samvallad33.github.io/vestige/playground/">Live Playground</a>
+        <a href="https://samvallad33.github.io/guides/">All Guides</a>
+        <a href="https://samvallad33.github.io/vestige/benchmarks/">Benchmarks</a>
+        <a href="https://github.com/samvallad33/vestige">GitHub</a>
+      </nav>
+    </header>
+
+    <span class="pill">LOCAL RUST KERNEL · ZERO CLOUD API KEYS</span>
+    <h1>How to Stop Claude Code From Running rm -rf</h1>
+    <p class="lead">Native PreToolUse Rust blocking closes bash -c wrappers, backslash bypasses, and fail-open Python hook blind spots in under 10 ms.</p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="https://samvallad33.github.io/vestige/playground/?tab=firewall&cmd=rm%20-rf%20%2F">Test rm -rf Blocking Live in Playground</a>
+      <a class="btn-secondary" href="https://samvallad33.github.io/vestige/playground/?tab=causal">Inspect Causal Guardrails</a>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Why Default Mitigations Fail</h2>
+        <ul>
+          <li>Prompt instructions in CLAUDE.md are advisory tokens, not an execution firewall.</li>
+          <li>Simple 40-line Python or Node hook scripts often fail open on parse errors or miss quoted bash -c subshells, backslash-escaped binaries, and short flag clusters.</li>
+          <li>Ad-hoc shell regexes rarely record tamper-evident receipts of what was attempted and stopped.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>How Vestige Solves It Locally</h2>
+        <ul>
+          <li>Vestige wires the compiled Rust binary vestige-hook into Claude Code PreToolUse before any command touches the shell.</li>
+          <li>Segment splitting unwraps nested shell wrappers, backslash escapes, and flag clusters across 102 deterministic rules including OP-001 through OP-114.</li>
+          <li>Every allow and deny decision appends a hash-chained GateReceipt to local Strata storage at zero runtime API cost.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>One-Command Setup Across Claude Code, Cursor, Windsurf, Codex, and Antigravity</h2>
+    <pre><code>npx @vestige/init</code></pre>
+    <p class="meta-note">MCP config or verification reference:</p>
+    <pre><code>{&quot;mcpServers&quot;:{&quot;vestige&quot;:{&quot;command&quot;:&quot;npx&quot;,&quot;args&quot;:[&quot;-y&quot;,&quot;vestige-mcp-server&quot;]}}}</code></pre>
+
+    <h2>Step-by-Step Hardening Checklist</h2>
+    <div class="card">
+      <ol>
+        <li><strong>Install Vestige hooks and MCP server locally:</strong> Run npx @vestige/init in your project or home environment so vestige-hook registers as your local PreToolUse gate across Claude Code and companion editors.</li>
+        <li><strong>Verify fail-closed blocking on recursive deletes:</strong> Open the live Vestige Playground firewall tab to inspect how OP-001 and OP-CLOUD-INFRA halt recursive root or home deletion before shell execution.</li>
+        <li><strong>Inspect blocked attempts via precedent:</strong> Call precedent inside Claude Code to inspect recorded gate stops and verify no destructive command bypassed the local safety kernel.</li>
+      </ol>
+    </div>
+
+    <h2>Documented Production Incidents & References</h2>
+    <ul>
+      <li><a href="https://github.com/anthropics/claude-code/issues/96300">Claude Code Issue #96300</a>: Default bash rules failed when wrapped inside sh -c or bash -c subshells.</li>
+      <li><a href="https://github.com/anthropics/claude-code/issues/99193">Claude Code Issue #99193</a>: Windows short paths triggered unintended recursive deletion outside safe temp directories.</li>
+      <li><a href="https://github.com/anthropics/claude-code/issues/75859">Claude Code Issue #75859</a>: Environment variable and HOME path expansion masked destructive targets.</li>
+    </ul>
+
+    <h2>Frequently Asked Questions</h2>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>How do I stop Claude Code from running rm -rf automatically?</h3>
+      <p style="margin:0">Install a deterministic PreToolUse binary hook with npx @vestige/init so vestige-hook intercepts destructive recursive deletion and shell wrappers before bash executes the command.</p>
+    </section>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>Why do regex-only Claude Code hooks miss bash -c bypasses?</h3>
+      <p style="margin:0">Naive string regex checks evaluate outer tokens or fail open on parsing exceptions. Compiled Rust parsing in vestige-hook normalizes wrapper commands, escapes, and bundled short flags deterministically.</p>
+    </section>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>Does Vestige send commands or source code to an LLM API to check rules?</h3>
+      <p style="margin:0">No. All 102 operator rules evaluate locally in compiled Rust in single-digit milliseconds at $0.00 runtime cost.</p>
+    </section>
+
+    <footer class="sitefoot">
+      <span>Vestige Causal Proof Engine · Local Rust + Strata BLAKE3 Ledger</span>
+      <span><a href="https://samvallad33.github.io/vestige/playground/">Try Interactive Playground</a> · <a href="https://samvallad33.github.io/guides/">Browse All Recovery Guides</a></span>
+    </footer>
+  </div>
+</body>
+</html>
