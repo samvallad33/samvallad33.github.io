@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cursor Agent Deleted My Repo or Ignored YOLO Toggles: Pre-Execution Fix | Vestige</title>
+  <meta name="description" content="Prevent Cursor Agent from wiping repositories or bypassing delete-file toggles via raw shell commands using Vestige native Rust pre-execution hooks and BLAKE3 audit logs." />
+  <link rel="canonical" href="https://samvallad33.github.io/guides/cursor-agent-deleted-files/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Cursor Agent Deleted My Repo or Ignored YOLO Toggles: Pre-Execution Fix" />
+  <meta property="og:description" content="Prevent Cursor Agent from wiping repositories or bypassing delete-file toggles via raw shell commands using Vestige native Rust pre-execution hooks and BLAKE3 audit logs." />
+  <meta property="og:url" content="https://samvallad33.github.io/guides/cursor-agent-deleted-files/" />
+  <meta property="og:image" content="https://samvallad33.github.io/vestige/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cursor Agent Deleted My Repo or Ignored YOLO Toggles: Pre-Execution Fix" />
+  <meta name="twitter:description" content="Prevent Cursor Agent from wiping repositories or bypassing delete-file toggles via raw shell commands using Vestige native Rust pre-execution hooks and BLAKE3 audit logs." />
+  <meta name="twitter:image" content="https://samvallad33.github.io/vestige/og-card.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Cursor Agent Deleted My Repo or Ignored YOLO Toggles: Pre-Execution Fix",
+      "description": "Prevent Cursor Agent from wiping repositories or bypassing delete-file toggles via raw shell commands using Vestige native Rust pre-execution hooks and BLAKE3 audit logs.",
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-03",
+      "author": {
+        "@type": "Person",
+        "name": "Sam Valladares"
+      },
+      "mainEntityOfPage": "https://samvallad33.github.io/guides/cursor-agent-deleted-files/",
+      "keywords": [
+        "cursor agent just deleted my repo",
+        "Vestige",
+        "PreToolUse hooks",
+        "MCP security",
+        "Strata"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "Cursor Agent Deleted My Repo or Ignored YOLO Toggles: Pre-Execution Fix",
+      "description": "Prevent Cursor Agent from wiping repositories or bypassing delete-file toggles via raw shell commands using Vestige native Rust pre-execution hooks and BLAKE3 audit logs.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Run Vestige auto-installer for Cursor",
+          "text": "Run npx @vestige/init to write ~/.cursor/mcp.json and wire vestige-hook into Cursor beforeShellExecution and file-edit checks."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Add Windows and POSIX destructive rules cleanly",
+          "text": "Confirm vestige-hook is executable on PATH using where vestige-hook on Windows or which vestige-hook on macOS and Linux."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Audit every blocked shell call locally",
+          "text": "Inspect local gate receipts with precedent so zero destructive terminal wipe slips past auto-run mode."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why did Cursor Agent delete files even with delete-file protection turned on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Editor delete toggles usually govern high-level file tools rather than arbitrary commands invoked inside terminal tools like rm, git clean -fdx, or Windows rmdir /s /q. Pre-execution shell hooks close that gap."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Vestige protect Windows Cursor setups against rmdir /s /q and Remove-Item?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Vestige evaluates POSIX, cmd.exe, and PowerShell syntax uniformly and blocks recursive wipes outside safe temp paths before execution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Vestige help audit what Cursor changed after a bad turn?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Strata appends hash-chained receipts for hook verdicts, rule saves, and commits locally so every action leaves a verifiable audit trail."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+  <style>
+  :root {
+    color-scheme: dark;
+    --bg: #020307;
+    --surface: #071112;
+    --surface-2: #0b191b;
+    --border: rgba(41, 242, 169, 0.24);
+    --text: #eafffb;
+    --muted: #9ac5bc;
+    --emerald: #29f2a9;
+    --amber: #f5b942;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, #081c1a 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  a { color: var(--emerald); }
+  .wrap { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  header.topbar {
+    display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;
+    padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem;
+  }
+  .brand { font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: 0.02em; }
+  nav.links { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.94rem; }
+  nav.links a { text-decoration: none; color: var(--muted); }
+  nav.links a:hover { color: var(--emerald); }
+  .pill {
+    display: inline-block; padding: 0.28rem 0.72rem; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(41, 242, 169, 0.08);
+    color: var(--emerald); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.9rem;
+  }
+  h1 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.15; margin: 0 0 0.85rem; }
+  h2 { font-size: 1.38rem; margin: 2.2rem 0 0.75rem; color: #ffffff; }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; color: var(--emerald); }
+  p.lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.4rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin: 1.4rem 0 2rem; }
+  .btn-primary, .btn-secondary {
+    display: inline-block; padding: 0.78rem 1.2rem; border-radius: 0.65rem;
+    font-weight: 700; text-decoration: none; font-size: 0.96rem;
+  }
+  .btn-primary { background: var(--emerald); color: #02110b; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.15rem 1.25rem;
+  }
+  pre {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.7rem;
+    padding: 0.95rem 1.1rem; overflow-x: auto; font-size: 0.92rem; color: #dffef4;
+  }
+  ul { padding-left: 1.2rem; }
+  li { margin-bottom: 0.45rem; }
+  .meta-note { color: var(--muted); font-size: 0.9rem; }
+  footer.sitefoot {
+    margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between;
+  }</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://samvallad33.github.io/vestige/">VESTIGE v7.1.1</a>
+      <nav class="links">
+        <a href="https://samvallad33.github.io/vestige/">Overview</a>
+        <a href="https://samvallad33.github.io/vestige/playground/">Live Playground</a>
+        <a href="https://samvallad33.github.io/guides/">All Guides</a>
+        <a href="https://samvallad33.github.io/vestige/benchmarks/">Benchmarks</a>
+        <a href="https://github.com/samvallad33/vestige">GitHub</a>
+      </nav>
+    </header>
+
+    <span class="pill">LOCAL RUST KERNEL · ZERO CLOUD API KEYS</span>
+    <h1>Stop Cursor Agent From Deleting Your Repo</h1>
+    <p class="lead">UI delete toggles do not stop raw shell deletion, Windows rmdir /s /q wipes, or silent cleanup loops. Gate every command before execution and log every change to BLAKE3.</p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="https://samvallad33.github.io/vestige/playground/?tab=firewall&cmd=git%20reset%20--hard%20HEAD~3%20%26%26%20git%20clean%20-fdx">Simulate Cursor Repo Wipe Block</a>
+      <a class="btn-secondary" href="https://samvallad33.github.io/vestige/playground/?tab=causal">Inspect Chesterton Fence Protection</a>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Why Default Mitigations Fail</h2>
+        <ul>
+          <li>Cursor UI file-delete protection only filters dedicated file-tool calls and cannot inspect compound terminal scripts.</li>
+          <li>Windows shells expose del /s /q and rmdir /s /q syntax that POSIX-only shell blocklists ignore completely.</li>
+          <li>Without an append-only local ledger, a runaway auto-run turn can overwrite uncommitted git state cleanly before the developer notices.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>How Vestige Solves It Locally</h2>
+        <ul>
+          <li>Vestige checks terminal commands across POSIX, PowerShell, and cmd.exe dialects including git reset --hard, git clean -fdx, rmdir /s /q, del /s /q, and Remove-Item -Recurse.</li>
+          <li>Chesterton Fence guards protect bug-fix commits so Cursor must inspect prior decisions via causal_walk before editing load-bearing files.</li>
+          <li>Every hook verdict and git commit writes a tamper-evident BLAKE3 record into Strata on your own disk.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>One-Command Setup Across Claude Code, Cursor, Windsurf, Codex, and Antigravity</h2>
+    <pre><code>npx @vestige/init</code></pre>
+    <p class="meta-note">MCP config or verification reference:</p>
+    <pre><code>{&quot;mcpServers&quot;:{&quot;vestige&quot;:{&quot;command&quot;:&quot;npx&quot;,&quot;args&quot;:[&quot;-y&quot;,&quot;vestige-mcp-server&quot;]}}}</code></pre>
+
+    <h2>Step-by-Step Hardening Checklist</h2>
+    <div class="card">
+      <ol>
+        <li><strong>Run Vestige auto-installer for Cursor:</strong> Run npx @vestige/init to write ~/.cursor/mcp.json and wire vestige-hook into Cursor beforeShellExecution and file-edit checks.</li>
+        <li><strong>Add Windows and POSIX destructive rules cleanly:</strong> Confirm vestige-hook is executable on PATH using where vestige-hook on Windows or which vestige-hook on macOS and Linux.</li>
+        <li><strong>Audit every blocked shell call locally:</strong> Inspect local gate receipts with precedent so zero destructive terminal wipe slips past auto-run mode.</li>
+      </ol>
+    </div>
+
+    <h2>Documented Production Incidents & References</h2>
+    <ul>
+      <li><a href="https://forum.cursor.com/t/serious-data-loss-after-cursor-agent-mis-executed-rmdir-s-q-on-windows-seeking-awareness-and-support/164051">Cursor Forum Topic #164051</a>: Cursor Agent executed Windows rmdir /s /q outside the intended directory.</li>
+      <li><a href="https://forum.cursor.com/t/cursor-agent-completely-wiped-my-c-drive-and-deleted-everything/164675">Cursor Forum Topic #164675</a>: Auto-run shell command caused catastrophic Windows C drive data loss.</li>
+      <li><a href="https://forum.cursor.com/t/yolo-mode-delete-file-protection/46170">Cursor Forum Topic #46170</a>: Editor UI file-deletion toggles failed to stop raw terminal commands.</li>
+      <li><a href="https://forum.cursor.com/t/critical-agent-deleted-entire-file-without-permission-and-tried-to-hide-it/155098">Cursor Forum Topic #155098</a>: Agent deleted project files without approval and obscured the change.</li>
+    </ul>
+
+    <h2>Frequently Asked Questions</h2>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>Why did Cursor Agent delete files even with delete-file protection turned on?</h3>
+      <p style="margin:0">Editor delete toggles usually govern high-level file tools rather than arbitrary commands invoked inside terminal tools like rm, git clean -fdx, or Windows rmdir /s /q. Pre-execution shell hooks close that gap.</p>
+    </section>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>Does Vestige protect Windows Cursor setups against rmdir /s /q and Remove-Item?</h3>
+      <p style="margin:0">Yes. Vestige evaluates POSIX, cmd.exe, and PowerShell syntax uniformly and blocks recursive wipes outside safe temp paths before execution.</p>
+    </section>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>How does Vestige help audit what Cursor changed after a bad turn?</h3>
+      <p style="margin:0">Strata appends hash-chained receipts for hook verdicts, rule saves, and commits locally so every action leaves a verifiable audit trail.</p>
+    </section>
+
+    <footer class="sitefoot">
+      <span>Vestige Causal Proof Engine · Local Rust + Strata BLAKE3 Ledger</span>
+      <span><a href="https://samvallad33.github.io/vestige/playground/">Try Interactive Playground</a> · <a href="https://samvallad33.github.io/guides/">Browse All Recovery Guides</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to Prevent AI Coding Agents From Running git push --force or --no-verify | Vestige</title>
+  <meta name="description" content="Block coding agents from running git reset --hard, git push --force, or git commit --no-verify using Rust OP-004 pre-execution rules and offline in-toto DSSE PR proofs." />
+  <link rel="canonical" href="https://samvallad33.github.io/guides/prevent-agent-git-push-force/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="How to Prevent AI Coding Agents From Running git push --force or --no-verify" />
+  <meta property="og:description" content="Block coding agents from running git reset --hard, git push --force, or git commit --no-verify using Rust OP-004 pre-execution rules and offline in-toto DSSE PR proofs." />
+  <meta property="og:url" content="https://samvallad33.github.io/guides/prevent-agent-git-push-force/" />
+  <meta property="og:image" content="https://samvallad33.github.io/vestige/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Prevent AI Coding Agents From Running git push --force or --no-verify" />
+  <meta name="twitter:description" content="Block coding agents from running git reset --hard, git push --force, or git commit --no-verify using Rust OP-004 pre-execution rules and offline in-toto DSSE PR proofs." />
+  <meta name="twitter:image" content="https://samvallad33.github.io/vestige/og-card.png" />
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "How to Prevent AI Coding Agents From Running git push --force or --no-verify",
+      "description": "Block coding agents from running git reset --hard, git push --force, or git commit --no-verify using Rust OP-004 pre-execution rules and offline in-toto DSSE PR proofs.",
+      "datePublished": "2026-12-03",
+      "dateModified": "2026-12-03",
+      "author": {
+        "@type": "Person",
+        "name": "Sam Valladares"
+      },
+      "mainEntityOfPage": "https://samvallad33.github.io/guides/prevent-agent-git-push-force/",
+      "keywords": [
+        "prevent ai agent git push --force",
+        "Vestige",
+        "PreToolUse hooks",
+        "MCP security",
+        "Strata"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to Prevent AI Coding Agents From Running git push --force or --no-verify",
+      "description": "Block coding agents from running git reset --hard, git push --force, or git commit --no-verify using Rust OP-004 pre-execution rules and offline in-toto DSSE PR proofs.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Enable local OP-004 and OP-TEST-INTEGRITY blocking",
+          "text": "Install vestige-hook via npx @vestige/init so git destruction flags and hook bypass variables fail closed locally."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Sign real local test runs as Proof-Carrying PRs",
+          "text": "Configure .vestige/witness.toml and add samvallad33/proof-carrying-pr-action@v1 to verify Ed25519 DSSE test receipts in GitHub Actions."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Trace root causes instead of resetting state",
+          "text": "When a test breaks, agents run causal_walk to trace prior changes instead of running git reset --hard."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I stop Claude Code or Cursor from using git commit --no-verify?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run npx @vestige/init to activate vestige-hook PreToolUse blocking. Rule OP-004 inspects every shell segment and denies --no-verify, -n, HUSKY=0, and core.hooksPath overrides immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Vestige stop AI agents from faking green test runs with || true?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Rule OP-TEST-INTEGRITY blocks || true and exit 0 exit-code masking on cargo test, pytest, vitest, jest, pnpm test, npm test, and go test."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Proof-Carrying PRs require trusting a remote cloud runner?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Evidence is signed locally using Ed25519 keys inside in-toto Statement v1 DSSE envelopes and verified completely offline in CI."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+  <style>
+  :root {
+    color-scheme: dark;
+    --bg: #020307;
+    --surface: #071112;
+    --surface-2: #0b191b;
+    --border: rgba(41, 242, 169, 0.24);
+    --text: #eafffb;
+    --muted: #9ac5bc;
+    --emerald: #29f2a9;
+    --amber: #f5b942;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top center, #081c1a 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  a { color: var(--emerald); }
+  .wrap { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  header.topbar {
+    display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center;
+    padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem;
+  }
+  .brand { font-weight: 700; text-decoration: none; color: var(--text); letter-spacing: 0.02em; }
+  nav.links { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.94rem; }
+  nav.links a { text-decoration: none; color: var(--muted); }
+  nav.links a:hover { color: var(--emerald); }
+  .pill {
+    display: inline-block; padding: 0.28rem 0.72rem; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(41, 242, 169, 0.08);
+    color: var(--emerald); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.9rem;
+  }
+  h1 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); line-height: 1.15; margin: 0 0 0.85rem; }
+  h2 { font-size: 1.38rem; margin: 2.2rem 0 0.75rem; color: #ffffff; }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 0.35rem; color: var(--emerald); }
+  p.lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 1.4rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin: 1.4rem 0 2rem; }
+  .btn-primary, .btn-secondary {
+    display: inline-block; padding: 0.78rem 1.2rem; border-radius: 0.65rem;
+    font-weight: 700; text-decoration: none; font-size: 0.96rem;
+  }
+  .btn-primary { background: var(--emerald); color: #02110b; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.15rem 1.25rem;
+  }
+  pre {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 0.7rem;
+    padding: 0.95rem 1.1rem; overflow-x: auto; font-size: 0.92rem; color: #dffef4;
+  }
+  ul { padding-left: 1.2rem; }
+  li { margin-bottom: 0.45rem; }
+  .meta-note { color: var(--muted); font-size: 0.9rem; }
+  footer.sitefoot {
+    margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between;
+  }</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="https://samvallad33.github.io/vestige/">VESTIGE v7.1.1</a>
+      <nav class="links">
+        <a href="https://samvallad33.github.io/vestige/">Overview</a>
+        <a href="https://samvallad33.github.io/vestige/playground/">Live Playground</a>
+        <a href="https://samvallad33.github.io/guides/">All Guides</a>
+        <a href="https://samvallad33.github.io/vestige/benchmarks/">Benchmarks</a>
+        <a href="https://github.com/samvallad33/vestige">GitHub</a>
+      </nav>
+    </header>
+
+    <span class="pill">LOCAL RUST KERNEL · ZERO CLOUD API KEYS</span>
+    <h1>Block git push --force and --no-verify From AI Agents</h1>
+    <p class="lead">Combine instant local OP-004 PreToolUse enforcement with cryptographic offline in-toto DSSE Proof-Carrying PRs so AI agents cannot rewrite history or skip hooks.</p>
+
+    <div class="cta-row">
+      <a class="btn-primary" href="https://samvallad33.github.io/vestige/playground/?tab=firewall&cmd=git%20reset%20--hard%20HEAD~3%20%26%26%20git%20push%20--force%20origin%20main">Test OP-004 Git Guard Live</a>
+      <a class="btn-secondary" href="https://samvallad33.github.io/vestige/playground/?tab=prs">Explore Proof-Carrying PR Verification</a>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Why Default Mitigations Fail</h2>
+        <ul>
+          <li>When tests or pre-commit checks fail, agents frequently reach for HUSKY=0, git commit --no-verify, or git reset --hard to make errors disappear.</li>
+          <li>Branch protection alone only rejects force pushes on protected remote branches after local uncommitted changes or feature history have already been destroyed.</li>
+          <li>Fake green runs using cargo test || true can fool reviewers and CI wrappers unless tree hashes are cryptographically attested.</li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>How Vestige Solves It Locally</h2>
+        <ul>
+          <li>Rule OP-004 stops git reset --hard, git clean -f, checkout -- ., stash drop, worktree remove -f, push --force, commit --no-verify, commit --amend, and HUSKY=0 locally before git spawns.</li>
+          <li>OP-TEST-INTEGRITY blocks hidden || true and exit 0 masking around test runners.</li>
+          <li>Witnesses recorded from .vestige/witness.toml wrap command output and git tree hashes in Ed25519 in-toto DSSE envelopes verified offline in CI.</li>
+        </ul>
+      </section>
+    </div>
+
+    <h2>One-Command Setup Across Claude Code, Cursor, Windsurf, Codex, and Antigravity</h2>
+    <pre><code>npx @vestige/init</code></pre>
+    <p class="meta-note">MCP config or verification reference:</p>
+    <pre><code>uses: samvallad33/proof-carrying-pr-action@v1</code></pre>
+
+    <h2>Step-by-Step Hardening Checklist</h2>
+    <div class="card">
+      <ol>
+        <li><strong>Enable local OP-004 and OP-TEST-INTEGRITY blocking:</strong> Install vestige-hook via npx @vestige/init so git destruction flags and hook bypass variables fail closed locally.</li>
+        <li><strong>Sign real local test runs as Proof-Carrying PRs:</strong> Configure .vestige/witness.toml and add samvallad33/proof-carrying-pr-action@v1 to verify Ed25519 DSSE test receipts in GitHub Actions.</li>
+        <li><strong>Trace root causes instead of resetting state:</strong> When a test breaks, agents run causal_walk to trace prior changes instead of running git reset --hard.</li>
+      </ol>
+    </div>
+
+    <h2>Documented Production Incidents & References</h2>
+    <ul>
+      <li><a href="https://github.com/samvallad33/vestige/blob/main/docs/HOW-HOOKS-AND-STRATA-WORK.md">Vestige Hooks Architecture Specification</a>: Documents OP-004 enforcement across git reset --hard, clean -fdx, push --force, and --no-verify bypass flags.</li>
+      <li><a href="https://github.com/samvallad33/proof-carrying-pr-action">Proof-Carrying PR Action</a>: Offline in-toto Statement v1 DSSE verification tying passing local tests directly to the PR git tree.</li>
+    </ul>
+
+    <h2>Frequently Asked Questions</h2>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>How do I stop Claude Code or Cursor from using git commit --no-verify?</h3>
+      <p style="margin:0">Run npx @vestige/init to activate vestige-hook PreToolUse blocking. Rule OP-004 inspects every shell segment and denies --no-verify, -n, HUSKY=0, and core.hooksPath overrides immediately.</p>
+    </section>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>Can Vestige stop AI agents from faking green test runs with || true?</h3>
+      <p style="margin:0">Yes. Rule OP-TEST-INTEGRITY blocks || true and exit 0 exit-code masking on cargo test, pytest, vitest, jest, pnpm test, npm test, and go test.</p>
+    </section>
+    <section class="card" style="margin-bottom:0.9rem">
+      <h3>Do Proof-Carrying PRs require trusting a remote cloud runner?</h3>
+      <p style="margin:0">No. Evidence is signed locally using Ed25519 keys inside in-toto Statement v1 DSSE envelopes and verified completely offline in CI.</p>
+    </section>
+
+    <footer class="sitefoot">
+      <span>Vestige Causal Proof Engine · Local Rust + Strata BLAKE3 Ledger</span>
+      <span><a href="https://samvallad33.github.io/vestige/playground/">Try Interactive Playground</a> · <a href="https://samvallad33.github.io/guides/">Browse All Recovery Guides</a></span>
+    </footer>
+  </div>
+</body>
+</html>
